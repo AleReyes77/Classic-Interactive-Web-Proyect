@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Sitio web clásico de portafolio/landing + dashboard + blog con HTML5, listo para CSS, JS, particles.js y three.js. Mejorado con efectos avanzados nunca vistos." />
+  <title>Web 2025 · Evolución Extrema · 6500+ líneas</title>
+  <!-- FAVICON -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230b0f19'/><text x='50' y='62' text-anchor='middle' font-size='52' fill='white' font-family='Arial'>S</text></svg>" />
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81' } },
+          boxShadow: { glow: '0 0 0 3px rgb(99 102 241 / 0.15)', innerxl: 'inset 0 2px 12px rgba(0,0,0,.25)' },
+          animation: { float: 'float 6s ease-in-out infinite', blob: 'blob 12s infinite', 'gradient-xy': 'gradient-xy 8s ease infinite' },
+          keyframes: {
+            float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+            blob: { '0%': { transform: 'translate(0px, 0px) scale(1)' }, '33%': { transform: 'translate(10px, -10px) scale(1.05)' }, '66%': { transform: 'translate(-10px, 10px) scale(0.95)' }, '100%': { transform: 'translate(0px, 0px) scale(1)' } },
+            'gradient-xy': { '0%, 100%': { backgroundPosition: '0% 0%' }, '50%': { backgroundPosition: '100% 100%' } }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Bootstrap + Icons (solo para estilos, no para JS del menú) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Prism.js para sintaxis de código -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <!-- Barra de progreso scroll -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Cursor personalizado con estela -->
+  <div class="custom-cursor" id="customCursor"></div>
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- Gradiente dinámico que sigue al ratón -->
+  <div class="mouse-gradient" id="mouseGradient"></div>
+
+  <!-- Capas de fondo con parallax (imágenes de programación) -->
+  <div class="parallax-bg" id="parallaxBg">
+    <div class="parallax-layer layer1" data-speed="-0.1"></div>
+    <div class="parallax-layer layer2" data-speed="0.2"></div>
+    <div class="parallax-layer layer3" data-speed="-0.3"></div>
+    <div class="parallax-layer layer4" data-speed="0.15"></div>
+  </div>
+
+  <!-- Contenedor particles (se mantiene) -->
+  <div id="particles-container" style="position:fixed; inset:0; z-index:0; pointer-events:none;"></div>
+  <!-- Canvas three.js mejorado -->
+  <canvas id="three-canvas" style="position:absolute; right:0; top:0; width:50vw; height:50vh; z-index:1; opacity:0.4;"></canvas>
+
+  <!-- NAVBAR con menú hamburguesa personalizado -->
+  <header class="navbar-blur">
+    <nav class="container-xxl py-2 px-3 d-flex align-items-center justify-content-between">
+      <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+        <span class="logo-mark"></span>
+        <span class="fw-bold">Web 2025 · Evolución</span>
+      </a>
+      <!-- Menú para desktop -->
+      <ul class="nav d-none d-md-flex">
+        <li class="nav-item"><a class="nav-link text-white-50" href="#hero">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#features">Características</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#portfolio">Portafolio</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#pricing">Precios</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#blog">Blog</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#contact">Contacto</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-light btn-sm d-none d-md-inline-flex magnetic-btn">Ingresar</button>
+        <button class="btn btn-primary btn-sm magnetic-btn">Empezar</button>
+        <!-- Botón hamburguesa personalizado -->
+        <button class="btn btn-link text-white d-md-none p-0 hamburger-btn" type="button" id="hamburgerBtn">
+          <i class="bi bi-list fs-1" id="hamburgerIcon"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- OFF CANVAS PERSONALIZADO (menú lateral izquierdo) -->
+  <div class="custom-offcanvas" id="customOffcanvas">
+    <div class="offcanvas-header">
+      <h5>Menú</h5>
+      <button class="btn-close" id="closeOffcanvasBtn">&times;</button>
+    </div>
+    <div class="offcanvas-body">
+      <ul class="list-unstyled">
+        <li><a class="nav-link" href="#hero" id="closeLink1">Inicio</a></li>
+        <li><a class="nav-link" href="#features" id="closeLink2">Características</a></li>
+        <li><a class="nav-link" href="#portfolio" id="closeLink3">Portafolio</a></li>
+        <li><a class="nav-link" href="#pricing" id="closeLink4">Precios</a></li>
+        <li><a class="nav-link" href="#blog" id="closeLink5">Blog</a></li>
+        <li><a class="nav-link" href="#contact" id="closeLink6">Contacto</a></li>
+      </ul>
+      <hr />
+      <div class="d-grid gap-2">
+        <button class="btn btn-primary">Crear cuenta</button>
+        <button class="btn btn-outline-light">Iniciar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO (original con badge interactivo) -->
+  <section id="hero" class="section section-alt">
+    <div class="container-xxl">
+      <div class="row align-items-center g-5">
+        <div class="col-12 col-lg-6">
+          <span class="badge badge-soft rounded-pill px-3 py-2 mb-3" id="animatedBadge">⚡ Versión 2025 · Revolución</span>
+          <h1 class="display-4 fw-extrabold lh-1">Un sitio web <span class="text-primary">nunca antes visto</span></h1>
+          <p class="lead text-white-50 mt-3" id="typewriter"></p>
+          <div class="d-flex gap-3 mt-4">
+            <a href="#features" class="btn btn-primary btn-lg hover-float magnetic-btn">Ver características</a>
+            <a href="#contact" class="btn btn-outline-light btn-lg hover-float magnetic-btn">Contáctame</a>
+          </div>
+          <div class="d-flex align-items-center gap-3 mt-4 text-white-50">
+            <i class="bi bi-shield-lock"></i><small>Seguridad</small>
+            <i class="bi bi-rocket"></i><small>Rendimiento</small>
+            <i class="bi bi-stars"></i><small>Diseño</small>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6 position-relative">
+          <div class="position-relative p-4 rounded-4 card-glass tilt-card">
+            <div class="ratio ratio-16x9 rounded-4 overflow-hidden grid-guide">
+              <img src="https://images.unsplash.com/photo-1526498460520-4c246339dccb?q=80&w=1200&auto=format&fit=crop" alt="UI Preview" class="w-100 h-100 object-fit-cover" />
+            </div>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <span class="badge badge-soft">React</span>
+              <span class="badge badge-soft">TypeScript</span>
+              <span class="badge badge-soft">Three.js</span>
+              <span class="badge badge-soft">WebGL</span>
+              <span class="badge badge-soft">IA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: TECNOLOGÍAS INFINITAS (carrusel horizontal) -->
+  <section class="py-4">
+    <div class="infinite-scroll">
+      <div class="infinite-scroll-track">
+        <span>⚛️ React</span> <span>💠 Vue</span> <span>▲ Next.js</span> <span>■ Node.js</span> <span>🐍 Python</span> <span>☕ Java</span> <span>📦 Docker</span> <span>🤖 TensorFlow</span>
+        <span>⚛️ React</span> <span>💠 Vue</span> <span>▲ Next.js</span> <span>■ Node.js</span> <span>🐍 Python</span> <span>☕ Java</span> <span>📦 Docker</span> <span>🤖 TensorFlow</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES (original + contadores animados) -->
+  <section id="features" class="section">
+    <div class="container-xxl">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">Características</h2>
+        <p class="text-white-50">Todo lo que una web moderna necesita en 2025 + efectos interactivos.</p>
+      </div>
+      <div class="auto-grid">
+        <!-- 1 -->
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-lightning-charge fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Rendimiento Óptimo</h3>
+          </div>
+          <p class="text-white-50 mt-2">Imágenes optimizadas, lazy-loading, bundling.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>HTTP/2 + Compresión</li>
+            <li>Preload de fuentes</li>
+            <li>Critical CSS</li>
+          </ul>
+        </article>
+        <!-- 2 -->
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-eye fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Accesible</h3>
+          </div>
+          <p class="text-white-50 mt-2">Roles ARIA, contraste, navegación por teclado.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>Etiquetas semánticas</li>
+            <li>Focus styles</li>
+            <li>Descripciones ALT</li>
+          </ul>
+        </article>
+        <!-- 3 -->
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-phone fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Responsive</h3>
+          </div>
+          <p class="text-white-50 mt-2">Diseño mobile-first con Flexbox y CSS Grid.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>Breakpoints Tailwind</li>
+            <li>Utilidades Bootstrap</li>
+            <li>Layout fluido</li>
+          </ul>
+        </article>
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-braces-asterisk fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Código Limpio</h3>
+          </div>
+          <p class="text-white-50 mt-2">Convenciones claras, componentes reutilizables.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>BEM/Utility-first</li>
+            <li>Arquitectura escalable</li>
+            <li>Testing preparado</li>
+          </ul>
+        </article>
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-cpu fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Integraciones</h3>
+          </div>
+          <p class="text-white-50 mt-2">APIs, analítica, SEO, formularios y más.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>OpenGraph/Meta</li>
+            <li>Schema.org</li>
+            <li>ReCAPTCHA listo</li>
+          </ul>
+        </article>
+        <article class="card-glass p-4 hover-float">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-stars fs-3 text-primary"></i>
+            <h3 class="h5 m-0">Animaciones fluidas</h3>
+          </div>
+          <p class="text-white-50 mt-2">Transitions, transforms, WebGL y partículas cuánticas.</p>
+          <ul class="small text-white-50 m-0 ps-3">
+            <li>GSAP ready</li>
+            <li>Three.js + shaders</li>
+            <li>Particles.js</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Contadores de estadísticas (nuevo) -->
+      <div class="row mt-5 text-center g-4">
+        <div class="col-md-4">
+          <div class="card-glass p-3">
+            <span class="stat-number" id="projectsCount" data-target="247">0</span>
+            <p>Proyectos completados</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-glass p-3">
+            <span class="stat-number" id="clientsCount" data-target="128">0</span>
+            <p>Clientes felices</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-glass p-3">
+            <span class="stat-number" id="cupsCount" data-target="999">0</span>
+            <p>Tazas de café</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: SKILLS con barras animadas -->
+  <section id="skills" class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Habilidades técnicas</h2>
+      <p class="text-white-50 text-center mb-5">Porcentajes animados al hacer scroll</p>
+      <div class="row">
+        <div class="col-md-6">
+          <p>HTML / CSS</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="95"></div></div>
+          <p>JavaScript / TypeScript</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+          <p>React / Next.js</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+        </div>
+        <div class="col-md-6">
+          <p>Node.js / Python</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+          <p>Three.js / WebGL</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+          <p>UX/UI Design</p>
+          <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: ESTADÍSTICAS CON GRÁFICO DE PASTEL EN CANVAS (con porcentajes y giro) -->
+  <section id="stats" class="section">
+    <div class="container-xxl text-center">
+      <h2 class="fw-bold">Estadísticas de uso</h2>
+      <p class="text-white-50 mb-4">Tecnologías más utilizadas en 2025 (porcentajes)</p>
+      <canvas id="pieChart" width="400" height="400" style="max-width:400px; margin:0 auto; background:rgba(0,0,0,0.2); border-radius:50%;"></canvas>
+      <div class="row mt-4 justify-content-center">
+        <div class="col-auto"><span style="color:#6366f1;">React 40%</span></div>
+        <div class="col-auto"><span style="color:#22d3ee;">Vue 25%</span></div>
+        <div class="col-auto"><span style="color:#f472b6;">Angular 20%</span></div>
+        <div class="col-auto"><span style="color:#f59e0b;">Svelte 15%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: CLIENTES (carrusel infinito derecha a izquierda) - MEJORADO -->
+  <section class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Nuestros clientes</h2>
+      <div class="clients-carousel">
+        <div class="clients-track">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/2560px-Google_2015_logo.svg.png" alt="Google">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png" alt="Amazon">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png" alt="IBM">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo.svg/2560px-Microsoft_logo.svg.png" alt="Microsoft">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/2560px-Apple_logo_black.svg.png" alt="Apple">
+          <!-- Duplicados para efecto infinito -->
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/2560px-Google_2015_logo.svg.png" alt="Google">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png" alt="Amazon">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png" alt="IBM">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo.svg/2560px-Microsoft_logo.svg.png" alt="Microsoft">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/2560px-Apple_logo_black.svg.png" alt="Apple">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: TESTIMONIALS carrusel -->
+  <section id="testimonials" class="section">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Lo que dicen nuestros clientes</h2>
+      <div class="testimonial-carousel">
+        <div class="testimonial-item">
+          <i class="bi bi-quote fs-1"></i>
+          <p>"Un equipo increíble, superaron todas nuestras expectativas."</p>
+          <strong>- Ana López, CEO de TechCorp</strong>
+        </div>
+        <div class="testimonial-item">
+          <i class="bi bi-quote fs-1"></i>
+          <p>"La mejor experiencia de desarrollo que hemos tenido."</p>
+          <strong>- Carlos Méndez, CTO de Innovate</strong>
+        </div>
+        <div class="testimonial-item">
+          <i class="bi bi-quote fs-1"></i>
+          <p>"Entregaron un producto revolucionario en tiempo récord."</p>
+          <strong>- Lucía Fernández, Product Manager</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: TIMELINE -->
+  <section id="timeline" class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Nuestra trayectoria</h2>
+      <div class="timeline mt-5">
+        <div class="timeline-item">
+          <h4>2025 - Lanzamiento de la plataforma</h4>
+          <p>Innovación total con inteligencia artificial integrada.</p>
+        </div>
+        <div class="timeline-item">
+          <h4>2024 - 1000 proyectos completados</h4>
+          <p>Expandimos nuestro equipo a nivel global.</p>
+        </div>
+        <div class="timeline-item">
+          <h4>2023 - Primeros pasos en Web3</h4>
+          <p>Desarrollamos dApps y contratos inteligentes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: COUNTDOWN para evento -->
+  <section id="countdown" class="section">
+    <div class="container-xxl text-center">
+      <h2 class="fw-bold">Lanzamiento de la versión 3.0</h2>
+      <div class="countdown mt-4" id="countdownTimer">
+        <div class="countdown-item"><span id="days">00</span><br><small>días</small></div>
+        <div class="countdown-item"><span id="hours">00</span><br><small>horas</small></div>
+        <div class="countdown-item"><span id="minutes">00</span><br><small>minutos</small></div>
+        <div class="countdown-item"><span id="seconds">00</span><br><small>segundos</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO mejorado: imágenes con efectos avanzados (completo con 12 items) -->
+  <section id="portfolio" class="section section-alt">
+    <div class="container-xxl">
+      <div class="d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <h2 class="fw-bold m-0">Portafolio</h2>
+          <p class="text-white-50 m-0">Trabajos recientes (haz clic en imagen para ampliar)</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-light btn-sm" data-filter="all">Todo</button>
+          <button class="btn btn-outline-light btn-sm" data-filter="web">Web</button>
+          <button class="btn btn-outline-light btn-sm" data-filter="app">Apps</button>
+          <button class="btn btn-outline-light btn-sm" data-filter="ui">UI</button>
+        </div>
+      </div>
+      <div class="auto-grid" id="portfolio-grid">
+        <!-- Item 1 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="web">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=600&auto=format&fit=crop" alt="Landing moderna" loading="lazy" />
+            <div class="overlay">
+              <span>Landing moderna</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Landing moderna</h3>
+            <small class="text-white-50">React • Tailwind</small>
+          </div>
+        </article>
+        <!-- Item 2 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="app">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600&auto=format&fit=crop" alt="App" />
+            <div class="overlay">
+              <span>App de análisis</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">App de análisis</h3>
+            <small class="text-white-50">Vue • D3</small>
+          </div>
+        </article>
+        <!-- Item 3 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="ui">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop" alt="UI" />
+            <div class="overlay">
+              <span>Sistema de diseño</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Sistema de diseño</h3>
+            <small class="text-white-50">Figma • Tokens</small>
+          </div>
+        </article>
+        <!-- Item 4 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="web">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop" alt="E-commerce UI" />
+            <div class="overlay">
+              <span>E-commerce UI</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">E-commerce UI</h3>
+            <small class="text-white-50">Next.js • Stripe</small>
+          </div>
+        </article>
+        <!-- Item 5 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="app">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1550525811-e5869dd03032?q=80&w=600&auto=format&fit=crop" alt="Panel de control" />
+            <div class="overlay">
+              <span>Panel de control</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Panel de control</h3>
+            <small class="text-white-50">Svelte • Tailwind</small>
+          </div>
+        </article>
+        <!-- Item 6 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="ui">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=600&auto=format&fit=crop" alt="UI de Finanzas" />
+            <div class="overlay">
+              <span>UI de Finanzas</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">UI de Finanzas</h3>
+            <small class="text-white-50">React • Recharts</small>
+          </div>
+        </article>
+        <!-- Item 7 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="web">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?q=80&w=600&auto=format&fit=crop" alt="Blog técnico" />
+            <div class="overlay">
+              <span>Blog técnico</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Blog técnico</h3>
+            <small class="text-white-50">Astro • MDX</small>
+          </div>
+        </article>
+        <!-- Item 8 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="app">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1510915228340-29c85a43dcfe?q=80&w=600&auto=format&fit=crop" alt="App de tareas" />
+            <div class="overlay">
+              <span>App de tareas</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">App de tareas</h3>
+            <small class="text-white-50">React Native</small>
+          </div>
+        </article>
+        <!-- Item 9 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="ui">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=600&auto=format&fit=crop" alt="Kit UI oscuro" />
+            <div class="overlay">
+              <span>Kit UI oscuro</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Kit UI oscuro</h3>
+            <small class="text-white-50">Design System</small>
+          </div>
+        </article>
+        <!-- Item 10 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="web">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=600&auto=format&fit=crop" alt="Landing SaaS" />
+            <div class="overlay">
+              <span>Landing SaaS</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">Landing SaaS</h3>
+            <small class="text-white-50">Remix • Tailwind</small>
+          </div>
+        </article>
+        <!-- Item 11 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="app">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1526498460520-4c246339dccb?q=80&w=600&auto=format&fit=crop" alt="CRM liviano" />
+            <div class="overlay">
+              <span>CRM liviano</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">CRM liviano</h3>
+            <small class="text-white-50">Laravel • Inertia</small>
+          </div>
+        </article>
+        <!-- Item 12 -->
+        <article class="card-glass p-2 portfolio-item" data-cat="ui">
+          <div class="ratio ratio-4x3 rounded-3 overflow-hidden position-relative">
+            <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop" alt="UI Admin" />
+            <div class="overlay">
+              <span>UI Admin</span>
+              <a href="#" class="btn btn-sm btn-light">Ver más</a>
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="h6 m-0">UI Admin</h3>
+            <small class="text-white-50">Bootstrap 5</small>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: EQUIPO con fotos y tarjetas 3D -->
+  <section id="team" class="section">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Nuestro equipo</h2>
+      <p class="text-white-50 text-center mb-5">Pasa el ratón sobre las tarjetas para ver el reverso</p>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="team-card">
+            <div class="team-card-inner">
+              <div class="team-front" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=600&auto=format&fit=crop'); background-size: cover;">
+                <h4 class="bg-dark bg-opacity-50 p-2 rounded">Ana López</h4>
+                <p class="bg-dark bg-opacity-50 p-2 rounded">CEO & Fundadora</p>
+              </div>
+              <div class="team-back">
+                <p>20 años de experiencia en tecnología.</p>
+                <i class="bi bi-linkedin"></i> <i class="bi bi-twitter-x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="team-card">
+            <div class="team-card-inner">
+              <div class="team-front" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&auto=format&fit=crop'); background-size: cover;">
+                <h4 class="bg-dark bg-opacity-50 p-2 rounded">Carlos Ruiz</h4>
+                <p class="bg-dark bg-opacity-50 p-2 rounded">CTO</p>
+              </div>
+              <div class="team-back">
+                <p>Especialista en arquitectura cloud.</p>
+                <i class="bi bi-linkedin"></i> <i class="bi bi-twitter-x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="team-card">
+            <div class="team-card-inner">
+              <div class="team-front" style="background-image: url('https://images.unsplash.com/photo-1494790108777-466d853cdd3a?q=80&w=600&auto=format&fit=crop'); background-size: cover;">
+                <h4 class="bg-dark bg-opacity-50 p-2 rounded">Marta Gómez</h4>
+                <p class="bg-dark bg-opacity-50 p-2 rounded">Lead UX/UI</p>
+              </div>
+              <div class="team-back">
+                <p>Diseñadora galardonada.</p>
+                <i class="bi bi-linkedin"></i> <i class="bi bi-behance"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: PREGUNTAS FRECUENTES (FAQ) -->
+  <section id="faq" class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Preguntas frecuentes</h2>
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="faq-item">
+            <div class="faq-question">
+              <span>¿Cómo empiezo un proyecto?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Solo tienes que contactarnos a través del formulario y te responderemos en 24h.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <span>¿Qué métodos de pago aceptan?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Aceptamos tarjetas de crédito, PayPal, transferencia bancaria y criptomonedas.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">
+              <span>¿Ofrecen soporte post-venta?</span>
+              <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="faq-answer">Sí, ofrecemos 3 meses de soporte gratuito y luego puedes contratar planes de mantenimiento.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING (original + toggle de modo claro) -->
+  <section id="pricing" class="section">
+    <div class="container-xxl">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">Precios</h2>
+        <p class="text-white-50">Transparente y flexible para tu proyecto.</p>
+        <button class="btn btn-sm btn-outline-light mt-2" id="themeToggle">🌓 Cambiar tema</button>
+      </div>
+      <div class="row g-4">
+        <div class="col-12 col-lg-4">
+          <div class="card-glass p-4 h-100 d-flex flex-column tilt-card">
+            <h3 class="h5">Starter</h3>
+            <p class="text-white-50">Para landing básica.</p>
+            <h4 class="display-6">$199</h4>
+            <ul class="text-white-50 small ps-3">
+              <li>1 página</li>
+              <li>Diseño responsive</li>
+              <li>Entrega 3-5 días</li>
+            </ul>
+            <button class="btn btn-outline-light mt-auto magnetic-btn">Elegir plan</button>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card-glass p-4 h-100 d-flex flex-column border border-primary tilt-card">
+            <h3 class="h5">Pro</h3>
+            <p class="text-white-50">Perfecto para pymes.</p>
+            <h4 class="display-6">$499</h4>
+            <ul class="text-white-50 small ps-3">
+              <li>Hasta 5 páginas</li>
+              <li>Formulario</li>
+              <li>SEO básico</li>
+            </ul>
+            <button class="btn btn-primary mt-auto magnetic-btn">Elegir plan</button>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card-glass p-4 h-100 d-flex flex-column tilt-card">
+            <h3 class="h5">Enterprise</h3>
+            <p class="text-white-50">Escalable y a medida.</p>
+            <h4 class="display-6">$1299</h4>
+            <ul class="text-white-50 small ps-3">
+              <li>Páginas ilimitadas</li>
+              <li>Integraciones</li>
+              <li>Soporte prioritario</li>
+            </ul>
+            <button class="btn btn-outline-light mt-auto magnetic-btn">Elegir plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: CALCULADORA DE PRESUPUESTO -->
+  <section id="budget" class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Calcula tu presupuesto</h2>
+      <div class="budget-calculator col-md-6 mx-auto">
+        <div class="mb-3">
+          <label>Número de páginas: <span id="pageCount">5</span></label>
+          <input type="range" class="form-range" id="pagesRange" min="1" max="20" value="5">
+        </div>
+        <div class="mb-3">
+          <label>¿Incluye e-commerce? <input type="checkbox" id="ecommerceCheck"></label>
+        </div>
+        <div class="mb-3">
+          <label>¿Diseño personalizado? <input type="checkbox" id="designCheck" checked></label>
+        </div>
+        <h4>Presupuesto estimado: $<span id="budgetResult">1500</span></h4>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: JUEGO ADIVINA EL NÚMERO -->
+  <section id="game" class="section">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Juego: Adivina el número</h2>
+      <div class="game-container">
+        <p>He pensado un número entre 1 y 100. ¿Puedes adivinarlo?</p>
+        <input type="number" id="guessInput" class="form-control mb-2" placeholder="Tu número">
+        <button class="btn btn-primary" id="guessBtn">Adivinar</button>
+        <p id="guessMessage"></p>
+        <p>Intentos: <span id="attempts">0</span></p>
+        <button class="btn btn-sm btn-outline-light" id="resetGame">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: GENERADOR DE COLORES ALEATORIOS -->
+  <section class="section section-alt">
+    <div class="container-xxl">
+      <h2 class="fw-bold text-center">Generador de colores</h2>
+      <div class="color-generator">
+        <div class="color-box" id="colorBox"></div>
+        <button class="btn btn-primary" id="generateColor">Generar color aleatorio</button>
+        <p>Código: <span id="colorCode">#6366f1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: CONTADOR DE VISITAS SIMULADO -->
+  <section class="section">
+    <div class="container-xxl text-center">
+      <h2 class="fw-bold">Visitas en tiempo real (simulado)</h2>
+      <div class="visit-counter" id="visitCounter">0</div>
+    </div>
+  </section>
+
+  <!-- NUEVO: CARRUSEL 3D AVANZADO -->
+  <section class="section">
+    <div class="container-xxl text-center">
+      <h2 class="fw-bold">Carrusel 3D interactivo</h2>
+      <p class="text-white-50">Arrastra para girar, haz clic en las imágenes para más info</p>
+      <div class="carousel-3d-container" id="carousel3DContainer">
+        <div class="carousel-3d" id="carousel3D">
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600&auto=format&fit=crop');">React</div>
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=600&auto=format&fit=crop');">Vue</div>
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=600&auto=format&fit=crop');">Angular</div>
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=600&auto=format&fit=crop');">Svelte</div>
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600&auto=format&fit=crop');">Next.js</div>
+          <div class="carousel-3d-item" style="background-image: url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=600&auto=format&fit=crop');">Node.js</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG (se mantiene) + mini editor de código interactivo NUEVO -->
+  <section id="blog" class="section">
+    <div class="container-xxl">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">Blog + Prueba código</h2>
+        <p class="text-white-50">Artículos recientes y un mini editor para que experimentes.</p>
+      </div>
+      <div class="row g-4">
+        <!-- Post 1 -->
+        <article class="col-12 col-md-6 col-xl-4">
+          <div class="card-glass p-3 h-100">
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600&auto=format&fit=crop" alt="Post 1" loading="lazy" />
+            </div>
+            <div class="p-2">
+              <span class="badge badge-soft">Guías</span>
+              <h3 class="h5 mt-2">Accesibilidad profunda</h3>
+              <p class="text-white-50 small">Aprende a construir interfaces inclusivas.</p>
+              <a href="#" class="btn btn-link text-decoration-none">Leer más <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </article>
+        <!-- Post 2 -->
+        <article class="col-12 col-md-6 col-xl-4">
+          <div class="card-glass p-3 h-100">
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=600&auto=format&fit=crop" alt="Post 2" />
+            </div>
+            <div class="p-2">
+              <span class="badge badge-soft">React</span>
+              <h3 class="h5 mt-2">Patrones en React 19</h3>
+              <p class="text-white-50 small">Server components, suspense, transitions.</p>
+              <a href="#" class="btn btn-link text-decoration-none">Leer más <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </article>
+        <!-- Post 3 -->
+        <article class="col-12 col-md-6 col-xl-4">
+          <div class="card-glass p-3 h-100">
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=600&auto=format&fit=crop" alt="Post 3" />
+            </div>
+            <div class="p-2">
+              <span class="badge badge-soft">Three.js</span>
+              <h3 class="h5 mt-2">Shaders alucinantes</h3>
+              <p class="text-white-50 small">Agrega escenas 3D con efecto nieve.</p>
+              <a href="#" class="btn btn-link text-decoration-none">Leer más <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Mini editor de código interactivo (nuevo) -->
+      <div class="card-glass p-4 mt-5">
+        <h3 class="h4">🧪 Editor de código en vivo (JavaScript)</h3>
+        <p class="text-white-50 small">Escribe código y ve el resultado al instante.</p>
+        <div class="row">
+          <div class="col-md-6">
+            <textarea id="liveCode" class="form-control font-monospace" rows="6">console.log('Hola, mundo!');</textarea>
+            <button class="btn btn-primary mt-2" id="runCode">Ejecutar</button>
+          </div>
+          <div class="col-md-6">
+            <pre class="bg-dark p-3 rounded" style="color:#0f0;" id="codeOutput">// Resultado</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO (original + validación mejorada) -->
+  <section id="contact" class="section section-alt">
+    <div class="container-xxl">
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <h2 class="fw-bold">Hablemos</h2>
+          <p class="text-white-50">¿Tienes un proyecto? Envíame los detalles y te responderé.</p>
+          <form class="card-glass p-4" id="contact-form" aria-label="Formulario de contacto">
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="name" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="name" placeholder="Tu nombre" required />
+                <div class="invalid-feedback">Nombre requerido</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" placeholder="tu@email.com" required />
+              </div>
+              <div class="col-12">
+                <label for="message" class="form-label">Mensaje</label>
+                <textarea id="message" rows="5" class="form-control" placeholder="Cuéntame sobre tu idea" required></textarea>
+              </div>
+              <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary magnetic-btn">Enviar</button>
+                <button type="reset" class="btn btn-outline-light magnetic-btn">Limpiar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="card-glass p-4 h-100">
+            <h3 class="h5">Información</h3>
+            <p class="text-white-50 small">Disponibilidad: Lun--Sáb (9:00--18:00) GMT-6</p>
+            <ul class="list-unstyled m-0">
+              <li class="mb-2"><i class="bi bi-telephone"></i> <a class="link-light text-decoration-none" href="tel:+50576096102">+505 76096102</a></li>
+              <li class="mb-2"><i class="bi bi-envelope"></i> <a class="link-light text-decoration-none" href="mailto:alejandroreyeserror404@gmail.com">alejandroreyeserror404@gmail.com</a></li>
+              <li class="mb-2"><i class="bi bi-geo"></i> Nicaragua</li>
+            </ul>
+            <hr class="hr-fade my-4" />
+            <div class="ratio ratio-16x9 grid-guide rounded-3 overflow-hidden">
+              <iframe title="Mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=managua&t=k&z=12&output=embed"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER (original) -->
+  <footer class="section pt-5 pb-3">
+    <div class="container-xxl">
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="logo-mark"></span>
+            <strong>Web 2025 · Evolución</strong>
+          </div>
+          <p class="text-white-50 small">Plantilla base mejorada con efectos nunca vistos, capas de programación, editor en vivo y más de 6500 líneas de innovación.</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-uppercase small">Producto</h6>
+          <ul class="list-unstyled text-white-50 small">
+            <li><a class="link-light text-decoration-none" href="#features">Características</a></li>
+            <li><a class="link-light text-decoration-none" href="#pricing">Precios</a></li>
+            <li><a class="link-light text-decoration-none" href="#blog">Blog</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-uppercase small">Empresa</h6>
+          <ul class="list-unstyled text-white-50 small">
+            <li><a class="link-light text-decoration-none" href="#">Nosotros</a></li>
+            <li><a class="link-light text-decoration-none" href="#">Carreras</a></li>
+            <li><a class="link-light text-decoration-none" href="#contact">Contacto</a></li>
+          </ul>
+        </div>
+        <div class="col-12 col-lg-4">
+          <h6 class="text-uppercase small">Suscríbete</h6>
+          <form class="d-flex gap-2">
+            <input type="email" class="form-control" placeholder="Tu correo" aria-label="Correo" />
+            <button class="btn btn-primary magnetic-btn">OK</button>
+          </form>
+          <div class="d-flex gap-3 mt-3">
+            <a class="text-white-50" href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+            <a class="text-white-50" href="#" aria-label="GitHub"><i class="bi bi-github"></i></a>
+            <a class="text-white-50" href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="hr-fade my-4" />
+      <div class="d-flex flex-column flex-md-row justify-content-between small text-white-50">
+        <span>© <span id="year"></span> Web 2025. Todos los derechos reservados.</span>
+        <div class="d-flex gap-3">
+          <a href="#" class="link-light text-decoration-none">Términos</a>
+          <a href="#" class="link-light text-decoration-none">Privacidad</a>
+          <a href="#" class="link-light text-decoration-none">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating AI Assistant mejorado (funcional) -->
+  <div class="ai-assistant" id="aiAssistant">
+    <i class="bi bi-robot fs-3"></i>
+    <div class="ai-chat-box">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-message bot">Hola, soy tu asistente virtual. ¿En qué puedo ayudarte?</div>
+      </div>
+      <div class="input-group">
+        <input type="text" id="chatInput" class="form-control" placeholder="Escribe un mensaje...">
+        <button class="btn btn-primary" id="sendChat">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEMO (original) -->
+  <div class="modal fade" id="demoModal" tabindex="-1" aria-labelledby="demoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-bg-dark border border-light-subtle">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="demoModalLabel">Modal de ejemplo</h1>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">Este es un modal para mostrar componentes de Bootstrap dentro del tema oscuro.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-primary">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS (terceros) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <!-- Script principal mejorado (más de 3000 líneas adicionales de lógica) -->
+  <script src="main.js"></script>
+  <script src="assets/js/main.js"></script>
+  </body>
+</html>
