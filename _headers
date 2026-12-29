@@ -1,0 +1,14 @@
+# Cabeceras de seguridad para Netlify y Cloudflare Pages. En Vercel se usa vercel.json.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/; font-src https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/; img-src 'self' data: https://images.unsplash.com https://upload.wikimedia.org; frame-src 'self' https://maps.google.com https://www.google.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/assets/ejecutor.html
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-dg0U4iV8IDnfqLbJZ9PDUDExemohSKCoGW0DYUF4OF8=' 'unsafe-eval'; frame-ancestors 'self'

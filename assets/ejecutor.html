@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Aquí corre lo que se escribe en el editor de código: aislado, sin red y sin acceso a la página.
+     Si cambias el script, actualiza su huella sha256 aquí, en _headers y en vercel.json
+     (la consola del navegador muestra la nueva). -->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dg0U4iV8IDnfqLbJZ9PDUDExemohSKCoGW0DYUF4OF8=' 'unsafe-eval'" />
+  <title>Ejecutor</title>
+</head>
+<body>
+  <script>
+    addEventListener('message', (e) => {
+      if (e.source !== parent) return;
+      let texto;
+      try {
+        texto = String((0, eval)(e.data)) || 'Código ejecutado (ver consola)';
+      } catch (err) {
+        texto = 'Error: ' + err.message;
+      }
+      parent.postMessage(texto, '*'); // el marco no tiene origen propio; la página comprueba quién le escribe
+    });
+    parent.postMessage(null, '*'); // listo
+  </script>
+</body>
+</html>
