@@ -129,7 +129,11 @@
             const src = img.src;
             const overlay = document.createElement('div');
             overlay.className = 'lightbox-overlay';
-            overlay.innerHTML = `<img src="${src}" class="lightbox-img" alt="${img.alt}" />`;
+            const grande = document.createElement('img');
+            grande.src = src;
+            grande.className = 'lightbox-img';
+            grande.alt = img.alt;
+            overlay.appendChild(grande);
             document.body.appendChild(overlay);
             setTimeout(() => overlay.classList.add('active'), 10);
             overlay.addEventListener('click', () => {
@@ -233,13 +237,20 @@
       if(runBtn) {
         const codeArea = $('#liveCode');
         const output = $('#codeOutput');
+        // El código corre en un marco aislado: no puede leer ni cambiar esta página.
+        let marco;
+        window.addEventListener('message', e => {
+          if(!marco || e.source !== marco.contentWindow) return;
+          if(e.data === null) marco.contentWindow.postMessage(codeArea.value, '*');
+          else output.textContent = String(e.data);
+        });
         runBtn.addEventListener('click', () => {
-          try {
-            const result = eval(codeArea.value);
-            output.textContent = String(result) || 'Código ejecutado (ver consola)';
-          } catch(err) {
-            output.textContent = 'Error: ' + err.message;
-          }
+          if(marco) marco.remove();
+          marco = document.createElement('iframe');
+          marco.setAttribute('sandbox', 'allow-scripts');
+          marco.hidden = true;
+          marco.src = 'assets/ejecutor.html';
+          document.body.appendChild(marco);
         });
       }
 
